@@ -1,0 +1,93 @@
+# Fire Cracker — Scope & Authorization Config (Single Source of Truth)
+# Copy this file to scope.yaml and fill in your written authorization details.
+# Every target check is enforced in 3 layers: Orchestrator Gate, Browser allowedOrigins, and Burp Scope.
+
+target_url: "https://example.com"
+authorized_hosts:
+  - "example.com"
+# Subdomain wildcards are supported (e.g. "*.example.com"), bare "*" is rejected.
+
+authorization_ref: "REPLACE_WITH_SIGNED_AUTH_OR_BUG_BOUNTY_PROGRAM_REF"
+notes: "Authorized testing only. Keep mode passive on first runs."
+
+window:
+  # ISO-8601 date (YYYY-MM-DD) or timezone-aware datetime.
+  start: "2026-01-01"
+  end: "2026-12-31"
+
+# Optional credentials for authenticated testing (reference env vars, never hardcode passwords).
+auth:
+  enabled: false
+  login_url: null
+  username_env: "FIRECRACKER_USER"
+  password_env: "FIRECRACKER_PASS"
+  # Optional CSS/label hints for the login form
+  username_selector: null
+  password_selector: null
+  submit_selector: null
+
+rate_limit:
+  max_requests_per_second: 2.0
+  max_concurrent: 1
+
+budget:
+  max_steps: 25
+  max_pages: 15
+  max_duration_seconds: 600
+  stop_after_idle_steps: 6
+
+safety:
+  # Default: passive recon + Burp passive triage + Repeater tab queueing (non-destructive).
+  mode: "passive"                  # "passive" | "guarded_active"
+  non_destructive: true
+  human_confirm_active: true
+  human_confirm_state_changes: true
+  allow_form_submission: false
+  allow_active_requests: false
+  allow_destructive: false
+
+browser:
+  # "playwright" (default, guarantees Burp proxy routing + loopback capture)
+  # "opencode_browse" (drives your real browser via OpenCode `browse` MCP)
+  # "auto" (uses playwright when Burp capture is enabled; else opencode_browse if connected)
+  backend: "playwright"
+  playwright_node: "/opt/homebrew/bin/node"
+  playwright_bin: "/opt/homebrew/bin/playwright-mcp"
+  browser_type: "firefox"
+  headless: true
+  # Set true when Burp Suite intercepts HTTPS (isolated Playwright profiles lack Burp's CA cert).
+  ignore_https_errors: true
+  browse_bin: "/Users/bipin/.local/bin/browse"
+  browse_group: "firecracker"
+  allow_localhost_proxy: true
+
+burp:
+  enabled: true
+  proxy_url: "http://127.0.0.1:8080"
+  mcp_sse_url: "http://127.0.0.1:9876"
+  java_bin: "/usr/bin/java"
+  mcp_proxy_jar: "/Users/bipin/mcp-server/libs/mcp-proxy-all.jar"
+  verify_proxy_capture: true
+  auto_disable_intercept: false
+  history_page_size: 25
+
+llm:
+  # "ollama" (local default) | "openrouter" (cloud OpenAI-compatible)
+  provider: "ollama"
+  base_url: "http://127.0.0.1:11434"
+  # Leave null to auto-select the first installed Ollama model.
+  model: null
+  # For OpenRouter set provider: "openrouter", base_url: "https://openrouter.ai/api/v1",
+  # model: "anthropic/claude-sonnet-4", api_key_env: "OPENROUTER_API_KEY".
+  api_key_env: "OPENROUTER_API_KEY"
+  # "auto" detects native tool-calling support from Ollama /api/tags; falls back to strict JSON action mode.
+  tool_mode: "auto"                # "auto" | "json" | "tools"
+  temperature: 0.1
+  timeout_seconds: 120
+  context_chars_budget: 14000
+  use_llm_for_report: true
+
+storage:
+  db_path: "evidence/firecracker.db"
+  evidence_dir: "evidence"
+  reports_dir: "reports"

@@ -1,0 +1,48 @@
+# Local scan outputs, evidence & generated reports (do not commit target data)
+evidence/
+reports/
+scope.yaml
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+
+# Python bytecode, packaging & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Test, coverage & benchmark caches
+.pytest_cache/
+.benchmarks/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+
+# macOS & editor metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
